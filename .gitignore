@@ -1,0 +1,7 @@
+.DS_Store
+*.bak.*
+.claude/branch-context/
+.claude/settings.local.json
+CLAUDE.local.md
+.agent/
+.husky/.bypass-*

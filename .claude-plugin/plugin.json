@@ -1,0 +1,10 @@
+{
+  "name": "ai-eng",
+  "version": "1.0.0",
+  "description": "Engineering-manager and backend skills (design review, PR review, RCA, branch memory, PR-review fix loop, PII audit) plus guardrail hooks. Token-budgeted.",
+  "author": { "name": "meenashiv123", "url": "https://github.com/meenashiv123" },
+  "homepage": "https://github.com/meenashiv123/ai-engineering-config",
+  "repository": "https://github.com/meenashiv123/ai-engineering-config",
+  "license": "MIT",
+  "keywords": ["skills", "hooks", "agents-md", "code-review", "design-review", "engineering-management"]
+}

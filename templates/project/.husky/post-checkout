@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# .husky/post-checkout — print a one-line marker so the agent (Claude/Codex/Aider/...)
+# in the same terminal knows there's stored context for this branch and can invoke
+# the `branch-context` skill to load it.
+#
+# Args from git: $1 prev_head $2 new_head $3 flag (1=branch checkout, 0=file checkout)
+
+# Only run on branch checkouts, not file-level checkouts.
+[[ "${3:-1}" == "1" ]] || exit 0
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$REPO_ROOT" || exit 0
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "detached")
+sanitized=$(echo "$branch" | sed 's|[^A-Za-z0-9._-]|_|g')
+# Honour AGENT_CTX_ROOT (same env var branch-context.sh reads), so users
+# opting into agent-neutral storage (e.g. `.agent/branch-context`) still get the
+# post-checkout marker for their chosen location.
+ctx_root="${AGENT_CTX_ROOT:-.claude/branch-context}"
+ctx_dir="${ctx_root}/${sanitized}"
+
+if [[ -d "$ctx_dir" && -f "$ctx_dir/meta.yaml" ]]; then
+  turns=$(awk -F': ' '/^turn_count:/{print $2; exit}' "$ctx_dir/meta.yaml" 2>/dev/null)
+  last=$(awk -F': '  '/^last_updated:/{print $2; exit}' "$ctx_dir/meta.yaml" 2>/dev/null)
+  echo "[branch-context] '$branch': ${turns:-0} turns, last update ${last:-?}"
+  echo "[branch-context] say 'resume' (branch-context skill) or run \`make context-load\` to recover prior summary, decisions, and todos"
+else
+  echo "[branch-context] '$branch': no stored context yet (fresh branch — start fresh)"
+fi

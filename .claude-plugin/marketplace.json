@@ -1,0 +1,11 @@
+{
+  "name": "ai-engineering-config",
+  "owner": { "name": "meenashiv123" },
+  "plugins": [
+    {
+      "name": "ai-eng",
+      "source": { "source": "github", "repo": "meenashiv123/ai-engineering-config" },
+      "description": "EM and backend skills plus guardrail hooks, token-budgeted."
+    }
+  ]
+}

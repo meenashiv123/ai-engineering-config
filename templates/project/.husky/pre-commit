@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# .husky/pre-commit — fast, stack-agnostic local gate (< 2s on a typical diff).
+#
+#   1. Secret scan on the STAGED diff         (never bypassable)
+#   2. Optional doc regeneration               (only if scripts/sync-docs.sh exists)
+#   3. Optional fast static analysis on diff   (only if scripts/static-on-diff.sh exists)
+#   4. Personal extension: .husky/local/pre-commit-extra.sh
+#
+# CI re-runs every one of these server-side. This hook is fast feedback, not the gate.
+
+set -euo pipefail
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# shellcheck source=../scripts/lib/bypass.sh
+source "${REPO_ROOT}/scripts/lib/bypass.sh"
+
+MERGE_IN_PROGRESS=0
+if [[ -e .git/MERGE_HEAD || -e .git/CHERRY_PICK_HEAD || -e .git/REVERT_HEAD ]]; then
+  MERGE_IN_PROGRESS=1
+  echo "▶ pre-commit: merge/cherry-pick/revert in progress — skipping diff-scoped gates."
+fi
+
+# 1. Secrets — NEVER bypassable. Prefer gitleaks when installed; fall back to a regex pass.
+if (( ! MERGE_IN_PROGRESS )); then
+  if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --redact --no-banner || {
+      echo "✗ pre-commit: gitleaks found a secret in the staged diff. Remove it and rotate it." >&2; exit 1; }
+  else
+    hits=$(git diff --cached -U0 --no-color \
+      | grep -E '^\+' | grep -vE '^\+\+\+' \
+      | grep -nE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-(live|proj|ant)-[A-Za-z0-9_-]{16,}|(api[_-]?key|secret|passw(or)?d|token)["'\'']?[[:space:]]*[:=][[:space:]]*["'\''][A-Za-z0-9_+/=.-]{16,}["'\''])' \
+      | grep -v 'secret-scan: allow' || true)
+    if [[ -n "$hits" ]]; then
+      echo "✗ pre-commit: possible secret in staged diff:" >&2
+      echo "$hits" | cut -c1-160 >&2
+      echo "  False positive? add a trailing comment:  # secret-scan: allow — <reason>" >&2
+      exit 1
+    fi
+  fi
+fi
+
+# 2. Derived docs (optional — wire your own generators into scripts/sync-docs.sh).
+if [[ -x scripts/sync-docs.sh ]]; then
+  if bypass_check_local "doc-drift"; then
+    bypass_announce_local "doc-drift"; bypass_audit_local "doc-drift"
+  else
+    scripts/sync-docs.sh commit
+    git add -- AGENTS.md docs/ 2>/dev/null || true
+  fi
+fi
+
+# 3. Fast static analysis scoped to staged files (optional).
+if (( ! MERGE_IN_PROGRESS )) && [[ -x scripts/static-on-diff.sh ]]; then
+  if bypass_check_local "static-on-diff"; then
+    bypass_announce_local "static-on-diff"; bypass_audit_local "static-on-diff"
+  else
+    scripts/static-on-diff.sh --staged --fast || {
+      echo "✗ pre-commit: static analysis flagged staged files." >&2; exit 1; }
+  fi
+fi
+
+echo "✓ pre-commit: no secrets, staged code clean."
+
+if [[ -x .husky/local/pre-commit-extra.sh ]]; then
+  .husky/local/pre-commit-extra.sh
+fi

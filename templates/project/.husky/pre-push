@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# .husky/pre-push
+# Final laptop-side guard, in order:
+#   1. bootstrap marker present
+#   2. branch name conforms to policy        (bypass: branch-policy)
+#   3. agent docs in sync                    (bypass: doc-drift)    [feature branches only]
+#
+# Protected branches (master/main/develop/qa/stage/staging) SKIP step 3:
+# they receive merges of already-gated PR work, and re-running drift-check
+# against `origin/master` on a long-lived deploy branch flags every legacy
+# file as "changed" and re-checks code that was already gated when it landed.
+#
+# Override with AGENT_FORCE_FULL_GATE=1 to run drift-check on a protected branch
+# anyway (rarely needed — CI re-runs everything server-side).
+#
+# Quality gate is no longer run here — CI on the PR is the single source of
+# truth for tests, coverage, and static analysis. Run `make quality-gate`
+# locally on demand.
+# Bypass exists but is OFF by default and not advertised here. See docs/HOOKS.md in the ai-engineering-config repo.
+
+set -e
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# shellcheck source=../scripts/lib/bypass.sh
+source "${REPO_ROOT}/scripts/lib/bypass.sh"
+# shellcheck source=../scripts/lib/branch-name-regex.sh
+source "${REPO_ROOT}/scripts/lib/branch-name-regex.sh"
+
+# 1. Bootstrap marker — never bypassable. Setup must have run.
+[[ -x "${REPO_ROOT}/scripts/check-bootstrap.sh" ]] && "${REPO_ROOT}/scripts/check-bootstrap.sh" --strict
+
+# 2. Branch name.
+branch=$(git rev-parse --abbrev-ref HEAD)
+if ! is_valid_branch_name "$branch"; then
+  if bypass_check_local "branch-policy"; then
+    bypass_announce_local "branch-policy"
+    bypass_audit_local   "branch-policy"
+  else
+    echo "" >&2
+    echo "✗ pre-push: branch name '$branch' violates policy." >&2
+    echo "" >&2
+    print_branch_policy >&2
+    exit 1
+  fi
+fi
+
+# Detect protected/deploy branch — these receive merges of already-gated PR
+# work and don't need their own gate (the source PR's gate already ran).
+# Re-running the gate against origin/master on a long-lived branch flags every
+# legacy file as "changed" and produces false positives.
+PROTECTED_DEPLOY=0
+case "$branch" in
+  master|main|develop|qa|stage|staging)
+    PROTECTED_DEPLOY=1
+    ;;
+esac
+
+# Allow forcing the full gate on a protected branch when genuinely needed.
+if [[ "${AGENT_FORCE_FULL_GATE:-0}" == "1" ]]; then
+  PROTECTED_DEPLOY=0
+fi
+
+# Track per-step status for an accurate end-of-hook summary. Without this,
+# the success message printed `docs ✓ quality ✓` for every outcome —
+# including bypass paths and protected-branch skips — falsely implying the
+# checks actually passed.
+DRIFT_STATUS="ran"     # ran | bypassed | skipped
+
+# 3. Drift check.
+#
+# Personal opt-out: .husky/local/skip-drift-check (gitignored). When present,
+# drift-check is skipped on every push. The merge-to-master CI re-runs it.
+if (( PROTECTED_DEPLOY )); then
+  echo "▶ pre-push: skipping drift-check on protected branch '$branch' (already gated by source PR; set AGENT_FORCE_FULL_GATE=1 to override)"
+  DRIFT_STATUS="skipped"
+elif [[ -f "${REPO_ROOT}/.husky/local/skip-drift-check" ]]; then
+  echo "▶ pre-push: skipping drift-check (personal opt-out: .husky/local/skip-drift-check present; CI will run it)"
+  DRIFT_STATUS="skipped"
+elif bypass_check_local "doc-drift"; then
+  bypass_announce_local "doc-drift"
+  bypass_audit_local   "doc-drift"
+  DRIFT_STATUS="bypassed"
+elif [[ -x "${REPO_ROOT}/scripts/drift-check.sh" ]]; then
+  echo "▶ pre-push: drift-check (CI parity)…"
+  "${REPO_ROOT}/scripts/drift-check.sh"
+else
+  DRIFT_STATUS="skipped"   # no generators wired in this repo yet
+fi
+
+# Quality gate moved to CI — runs on the PR, not locally on push.
+# Run `make quality-gate` on demand if you want the local feedback loop.
+
+# Render per-step status icons honestly: ✓ ran clean, ⊘ bypassed, … skipped.
+status_icon() {
+  case "$1" in
+    ran)      printf '✓' ;;
+    bypassed) printf '⊘' ;;
+    skipped)  printf '…' ;;
+    *)        printf '?' ;;
+  esac
+}
+DRIFT_ICON=$(status_icon "$DRIFT_STATUS")
+
+echo "✓ pre-push: setup ✓  branch ✓  docs ${DRIFT_ICON}(${DRIFT_STATUS}) — pushing."
+
+# Personal extension.
+if [[ -x "${REPO_ROOT}/.husky/local/pre-push-extra.sh" ]]; then
+  "${REPO_ROOT}/.husky/local/pre-push-extra.sh"
+fi

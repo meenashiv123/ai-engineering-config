@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# .husky/commit-msg — enforce commit-message policy:
+#   <subject>      = "[JIRA-KEY]: <imperative summary>"
+#                    or       "chore(docs): sync agent docs"   (bot)
+#                    or       "Merge ..."                       (git internal)
+#                    or       "Revert ..."                      (git internal)
+#                    or       "fixup! ..." / "squash! ..."      (rebase aids)
+#   <subject> length 10..72 chars
+#   summary cannot be all-caps SCREAMING
+#
+# This is FAST FEEDBACK only. The same regex runs server-side via commitlint
+# in CI — see .commitlintrc.json + .github/workflows/commitlint.yml.
+
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+# shellcheck source=../scripts/lib/bypass.sh
+source "${REPO_ROOT}/scripts/lib/bypass.sh"
+
+if bypass_check_local "commit-msg"; then
+  bypass_announce_local "commit-msg"
+  bypass_audit_local   "commit-msg"
+  exit 0
+fi
+
+MSG_FILE="$1"
+FIRST_LINE=$(head -n1 "$MSG_FILE")
+
+# GitHub appends " (#123)" to merge commits created from pull requests. Keep
+# validation aligned with CI while applying the subject rules to the message
+# before that generated suffix.
+SUBJECT="$FIRST_LINE"
+HAS_GITHUB_PR_SUFFIX=false
+if [[ "$FIRST_LINE" =~ ^(.*)\ \(\#[0-9]+\)$ ]]; then
+  SUBJECT="${BASH_REMATCH[1]}"
+  HAS_GITHUB_PR_SUFFIX=true
+fi
+if [[ "$HAS_GITHUB_PR_SUFFIX" == "true" && "$SUBJECT" =~ ^\[LINEAR-([A-Z][A-Z0-9]+-[0-9]+\].*)$ ]]; then
+  SUBJECT="[${BASH_REMATCH[1]}"
+fi
+
+# Allow git-internal / bot patterns through.
+case "$SUBJECT" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+  "chore(docs): sync agent docs") exit 0 ;;
+esac
+
+# Length guard.
+len=${#SUBJECT}
+if (( len < 10 || len > 72 )); then
+  echo "✗ commit-msg: subject must be 10..72 chars (got $len)." >&2
+  echo "  $SUBJECT" >&2
+  exit 1
+fi
+
+# Format guard. Accepts both `[JIRA-KEY]: summary` and `[JIRA-KEY] summary`
+# (matches AGENTS.md §6 and the existing merged history on this repo).
+if ! [[ "$SUBJECT" =~ ^\[[A-Z][A-Z0-9]+-[0-9]+\][:[:space:]].{5,}$ ]]; then
+  cat >&2 <<EOF
+✗ commit-msg: subject must match  [JIRA-KEY]: <imperative summary>  (colon optional)
+
+  Examples:
+    [PROJ-123]: Add agent-friendly template scaffolding
+    [PROJ-124] Improve memory utilisation
+    [PROJ-200]: Fix N+1 in order listing
+
+  Got:
+    $SUBJECT
+EOF
+  exit 1
+fi
+
+# Strip the JIRA prefix (handle both colon and space delimiters), then validate the summary.
+summary=$(printf '%s' "$SUBJECT" | sed -E 's/^\[[A-Z][A-Z0-9]+-[0-9]+\][:[:space:]][[:space:]]*//')
+
+# Whitespace-only / empty summary.
+if [[ -z "${summary// }" ]]; then
+  echo "✗ commit-msg: summary is empty or whitespace-only." >&2
+  echo "  $FIRST_LINE" >&2
+  exit 1
+fi
+
+# Summary minimum length (5 non-whitespace chars).
+if (( $(printf '%s' "$summary" | tr -d '[:space:]' | wc -c) < 5 )); then
+  echo "✗ commit-msg: summary must contain at least 5 non-whitespace characters." >&2
+  echo "  $FIRST_LINE" >&2
+  exit 1
+fi
+
+# Discourage SCREAMING summaries — robust check: require at least one lowercase letter.
+if ! [[ "$summary" =~ [a-z] ]]; then
+  echo "✗ commit-msg: summary should not be ALL CAPS — use sentence case." >&2
+  echo "  $FIRST_LINE" >&2
+  exit 1
+fi
+
+exit 0

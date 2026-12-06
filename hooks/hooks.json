@@ -1,0 +1,15 @@
+{
+  "description": "ai-eng guardrails: block destructive shell and secret reads; inject and checkpoint branch memory.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "timeout": 5, "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-start.sh" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "timeout": 5, "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/guard-bash.sh" } ] },
+      { "matcher": "Read|Edit|Write", "hooks": [ { "type": "command", "timeout": 5, "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/protect-files.sh" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "timeout": 8, "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/stop-checkpoint.sh" } ] }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+# .agent/review-bots.yaml — list of bots whose PR review comments we auto-process.
+#
+# Adding a bot is a one-line edit here. The fetcher reads this file, the skill
+# consumes its normalized output. New bots may also need a parser under
+# scripts/lib/review-parsers/<bot-key>.sh — copy from default.sh and tune.
+#
+# Match is by GitHub user login. Substring match (case-insensitive). Bots typically
+# have logins like "macroscopeapp[bot]" or "sonarcloud[bot]"; the substring lets
+# you write "macroscope" once and not worry about the [bot] suffix.
+
+bots:
+  - key: macroscope
+    match: macroscope          # actual login: macroscopeapp[bot]
+    parser: macroscope          # → scripts/lib/review-parsers/macroscope.sh
+    severities: [critical, high, medium, low, info]
+    enabled: true
+
+  - key: chatgpt-codex
+    match: chatgpt-codex        # actual login: chatgpt-codex-connector[bot]
+    parser: chatgpt-codex
+    severities: [critical, high, medium, low, info]
+    enabled: true
+
+  - key: sonarcloud
+    match: sonarcloud
+    parser: default
+    severities: [blocker, critical, major, minor, info]
+    enabled: false              # flip to true when you adopt SonarCloud-as-PR-bot
+
+  - key: snyk
+    match: snyk-bot
+    parser: default
+    severities: [critical, high, medium, low]
+    enabled: false
+
+# Default severity when a comment doesn't match any known marker.
+default_severity: medium
+
+# Order high-severity-first when sorting findings for the fix loop.
+severity_order:
+  - critical
+  - blocker
+  - high
+  - major
+  - medium
+  - low
+  - minor
+  - info

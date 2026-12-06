@@ -1,0 +1,28 @@
+# ai-engineering-config
+
+> Claude Code plugin "ai-eng": token-budgeted skills for engineering managers and backend engineers (design review, PR review, incident RCA, branch memory, PR-review fix loop, PII audit, unit tests), guardrail hooks, and AGENTS.md / CLAUDE.md templates. Agent-agnostic: AGENTS.md is the single source of truth; CLAUDE.md is a shim.
+
+## Start here
+- [AGENTS.md](AGENTS.md): index of every file by task, plus the rules for changing the repo
+- [README.md](README.md): install (plugin or per-project) and quick start
+
+## Templates
+- [User CLAUDE.md](templates/user/CLAUDE.md): personal operating rules, every session
+- [Project AGENTS.md](templates/project/AGENTS.md): per-repo manual template
+- [Project settings.json](templates/project/.claude/settings.json): permissions + hooks for non-plugin installs
+
+## Skills
+- [branch-context](skills/branch-context/SKILL.md): per-branch persistent memory
+- [design-review](skills/design-review/SKILL.md): block / justify / approve verdict on a design
+- [pr-review](skills/pr-review/SKILL.md): tech-lead PR review against the design
+- [fix-pr-reviews](skills/fix-pr-reviews/SKILL.md): fetch, fix test-first, one commit, resolve threads
+- [incident-rca](skills/incident-rca/SKILL.md): evidence-first postmortem
+- [pii-audit](skills/pii-audit/SKILL.md): PII in logs, MDC, caches
+- [write-unit-tests](skills/write-unit-tests/SKILL.md): tests-only coverage work
+- [release-notes](skills/release-notes/SKILL.md): changelog from commits
+- [skill-doctor](skills/skill-doctor/SKILL.md): validate and scaffold skills
+
+## Optional
+- [docs/HOOKS.md](docs/HOOKS.md): what each hook blocks; bypass policy
+- [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md): layering: advisory → on-demand → deterministic → CI
+- [docs/TOKENS.md](docs/TOKENS.md): measured context cost per file and load tier
