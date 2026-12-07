@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# scripts/lib/bypass.sh — controlled bypass for hooks + CI gates.
+# scripts/lib/bypass.sh - controlled bypass for hooks + CI gates.
 #
 # Three layers, increasingly hard to use:
-#   1. LOCAL  — set AGENT_BYPASS=<gate> AGENT_BYPASS_REASON="…" before the command.
+#   1. LOCAL  - set AGENT_BYPASS=<gate> AGENT_BYPASS_REASON="…" before the command.
 #               Logged to .husky/.bypass-audit.log. CI still re-checks.
-#   2. CI     — apply a `bypass:<gate>` label on the PR. The label may only
+#   2. CI     - apply a `bypass:<gate>` label on the PR. The label may only
 #               be applied by a GitHub user with admin/maintainer permission.
 #               Logged via a sticky PR comment + workflow ::warning::.
-#   3. ADMIN  — repo-admin can apply `bypass:admin` (escape valve). Strongest
+#   3. ADMIN  - repo-admin can apply `bypass:admin` (escape valve). Strongest
 #               audit trail; sticky comment + Slack webhook (optional).
 #
 # Functions:
@@ -19,8 +19,8 @@
 #
 # Allowed gates (by name):
 #   quality-gate, branch-policy, commit-msg, doc-drift, static-on-diff, admin (ALL)
-#   PII has no bypass key — the scan runs only in CI (pr-pii-scan.yml).
-#   Silence false positives inline with `// pii-scan: allow — <reason>`
+#   PII has no bypass key - the scan runs only in CI (pr-pii-scan.yml).
+#   Silence false positives inline with `// pii-scan: allow - <reason>`
 #   on the offending line.
 
 [[ -n "${AGENT_BYPASS_LIB_LOADED:-}" ]] && return 0
@@ -31,7 +31,7 @@ AUDIT_LOG="${REPO_ROOT}/.husky/.bypass-audit.log"
 
 require_bypass_reason() {
   if [[ -z "${AGENT_BYPASS_REASON:-}" ]] || (( ${#AGENT_BYPASS_REASON} < 12 )); then
-    # Intentionally terse — bypass syntax is documented only in
+    # Intentionally terse - bypass syntax is documented only in
     # docs/HOOKS.md (ai-engineering-config) (read-once, audited path).
     echo "✗ bypass denied (insufficient reason)" >&2
     return 1
@@ -100,7 +100,7 @@ bypass_check_local() {
 
   if (( ! opt_in )); then
     # Silent denial. Process exits via the calling hook's normal failure path.
-    # Bypass syntax is not advertised here by design — see docs/HOOKS.md (ai-engineering-config).
+    # Bypass syntax is not advertised here by design - see docs/HOOKS.md (ai-engineering-config).
     return 2
   fi
 
@@ -115,7 +115,7 @@ bypass_announce_local() {
   cat >&2 <<EOF
 
 ╭──────────────────────────────────────────────────────────────╮
-│  ⚠  BYPASS ACTIVE — gate: ${gate}
+│  ⚠  BYPASS ACTIVE - gate: ${gate}
 │     reason: ${AGENT_BYPASS_REASON}
 │     user:   ${user}
 │  CI WILL RE-RUN THE SAME GATE. Bypass is local-only;
@@ -125,7 +125,7 @@ bypass_announce_local() {
 EOF
 }
 
-# CI bypass — also OFF BY DEFAULT.
+# CI bypass - also OFF BY DEFAULT.
 #
 # Three conditions must ALL be satisfied for a CI bypass to take effect:
 #   1. The repo has a committed .bypass-policy.yaml with `enabled: true`
@@ -141,7 +141,7 @@ bypass_check_ci() {
   # Condition 1: repo policy file
   local policy=".bypass-policy.yaml"
   if [[ ! -f "$policy" ]]; then
-    return 1   # silent — bypass simply doesn't exist
+    return 1   # silent - bypass simply doesn't exist
   fi
   local enabled allowed_gates
   enabled=$(awk -F: '/^[[:space:]]*enabled:/{gsub(/[[:space:]]/,"",$2); print $2; exit}' "$policy")
@@ -173,12 +173,12 @@ bypass_check_ci() {
 
   # Condition 2: gh CLI + label present
   if ! command -v gh >/dev/null 2>&1; then
-    echo "::warning::bypass-check-ci: gh CLI missing — bypass not honored" >&2
+    echo "::warning::bypass-check-ci: gh CLI missing - bypass not honored" >&2
     return 1
   fi
   local labels matched_label="" has_label=0
   # ${GITHUB_REF#refs/pull/} on a `refs/pull/123/merge` ref produces
-  # `123/merge`, not `123` — `gh pr view 123/merge` then fails silently and
+  # `123/merge`, not `123` - `gh pr view 123/merge` then fails silently and
   # bypass labels are lost. Strip the trailing `/merge` (or `/head`) suffix.
   #
   local _pr="${PR_NUMBER:-${GITHUB_REF#refs/pull/}}"
@@ -196,7 +196,7 @@ bypass_check_ci() {
   case "$perm" in
     admin|maintain|write) ;;
     *)
-      echo "::error::bypass-check-ci: label '${matched_label}' present but ${GITHUB_ACTOR} lacks admin/maintain/write (perm=${perm}) — denied" >&2
+      echo "::error::bypass-check-ci: label '${matched_label}' present but ${GITHUB_ACTOR} lacks admin/maintain/write (perm=${perm}) - denied" >&2
       return 1
       ;;
   esac

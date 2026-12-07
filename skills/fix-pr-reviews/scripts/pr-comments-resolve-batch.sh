@@ -17,8 +17,8 @@
 # Output: per-line ✓/✗ for each comment id; non-zero exit on any failure.
 #
 # Reply message format per thread:
-#   "Fixed in <sha>: <file:line> — <one-liner>. Test: <NewTest>." (TESTABLE)
-#   "Fixed in <sha>: <file:line> — <one-liner>. (doc fix; no test added)" (DOC)
+#   "Fixed in <sha>: <file:line> - <one-liner>. Test: <NewTest>." (TESTABLE)
+#   "Fixed in <sha>: <file:line> - <one-liner>. (doc fix; no test added)" (DOC)
 #
 # DECLINED comments must be handled with `pr-comment-reply.sh` directly so the
 # agent can write the rationale. This script always passes --resolve.
@@ -55,7 +55,7 @@ done
 [[ -z "$SELECTED" ]] && SELECTED="${REPO_ROOT}/.agent/pr-reviews/${PR}-selected.json"
 [[ -f "$SELECTED" ]] || { echo "✗ no selection file: $SELECTED" >&2; exit 1; }
 [[ -z "$FIX_LOG" ]]  && FIX_LOG="${REPO_ROOT}/.agent/pr-reviews/${PR}-fix-log.tsv"
-# fix-log is optional — fall through silently if absent.
+# fix-log is optional - fall through silently if absent.
 
 # Sanitise PARALLEL to a positive int (xargs -P 0 means "as many as possible";
 # tighten to 1 if user passes garbage).
@@ -72,7 +72,7 @@ fi
 # Single cleanup hook for ALL temp files. Pre-initialise to empty so
 # `set -u` + the trap firing during early exit (before mktemp ran) can't
 # crash on an unbound variable. Stacking traps via `trap … EXIT` later
-# would replace this one — call sites just assign the variable, never
+# would replace this one - call sites just assign the variable, never
 # re-register the trap.
 QUEUE=""
 EXISTING_PARENTS=""
@@ -118,11 +118,11 @@ for c in sel.get("comments", []):
 
     suffix = f" Test: {test}." if test and test != "-" else ""
     if not test or test == "-":
-        # No test — usually doc fix; flag it so reviewers know why.
+        # No test - usually doc fix; flag it so reviewers know why.
         suffix = " (doc fix; no test added)"
 
-    msg = f"Fixed in {sha}: {loc} — {one}.{suffix}"
-    # Tabs in messages would corrupt the TSV pipe — replace.
+    msg = f"Fixed in {sha}: {loc} - {one}.{suffix}"
+    # Tabs in messages would corrupt the TSV pipe - replace.
     msg = msg.replace("\t", " ").replace("\n", " ")
     print(f"{cid}\t{msg}")
 PY
@@ -130,7 +130,7 @@ then
   :  # python succeeded; QUEUE is populated.
 else
   # Surface the real error rather than silently treating empty queue as
-  # "nothing to do" and exiting 0 — the caller would think every thread
+  # "nothing to do" and exiting 0 - the caller would think every thread
   # got resolved when in fact none did.
   echo "${C_RED}✗ python3 failed to build the resolve queue${C_RESET}" >&2
   exit 1
@@ -138,14 +138,14 @@ fi
 
 TOTAL=$(wc -l < "$QUEUE" | tr -d ' ')
 if (( TOTAL == 0 )); then
-  echo "${C_YEL}no comments in selection — nothing to do${C_RESET}"
+  echo "${C_YEL}no comments in selection - nothing to do${C_RESET}"
   exit 0
 fi
 
 echo "${C_BOLD}resolving ${TOTAL} thread(s) on PR #${PR} → ${SHA}${C_RESET}  ${C_DIM}(parallel=${PARALLEL})${C_RESET}"
 
 if (( DRY_RUN )); then
-  echo "${C_YEL}DRY RUN — printing planned actions only${C_RESET}"
+  echo "${C_YEL}DRY RUN - printing planned actions only${C_RESET}"
   while IFS=$'\t' read -r cid msg; do
     printf "  %s %s\n" "${C_DIM}[dry]${C_RESET}" "$cid → $msg"
   done < "$QUEUE"
@@ -161,21 +161,21 @@ REPLY_SCRIPT="${SCRIPT_DIR}/pr-comment-reply.sh"
 # of double-posting on PR #752 produced 15 duplicate "Fixed in <sha>" lines
 # that had to be manually cleaned up). (#dup-after-rerun-on-pr-752)
 EXISTING_PARENTS=$(mktemp)
-# trap is set once at top of file via cleanup() — see
+# trap is set once at top of file via cleanup() - see
 ME=$(gh api user --jq .login 2>/dev/null || echo "")
 if [[ -n "$ME" ]]; then
   # Grab every existing review comment on this PR, keep ones authored by us
   # whose body starts with "Fixed in <SHA>: ", emit the in_reply_to_id of
-  # each — that's the parent we've already replied to.
+  # each - that's the parent we've already replied to.
   gh api --paginate "/repos/{owner}/{repo}/pulls/${PR}/comments" \
        --jq ".[] | select(.user.login == \"${ME}\") | select(.in_reply_to_id != null) | select(.body | startswith(\"Fixed in ${SHA}\")) | .in_reply_to_id" \
        2>/dev/null | sort -u > "$EXISTING_PARENTS" || true
   ALREADY=$(wc -l < "$EXISTING_PARENTS" | tr -d ' ')
   if (( ALREADY > 0 )); then
-    echo "${C_DIM}note: ${ALREADY} parent(s) already have a 'Fixed in ${SHA}' reply from ${ME} — will skip those${C_RESET}"
+    echo "${C_DIM}note: ${ALREADY} parent(s) already have a 'Fixed in ${SHA}' reply from ${ME} - will skip those${C_RESET}"
   fi
 else
-  echo "${C_YEL}warning: could not detect gh auth user — idempotency check disabled, may double-post${C_RESET}" >&2
+  echo "${C_YEL}warning: could not detect gh auth user - idempotency check disabled, may double-post${C_RESET}" >&2
 fi
 
 # ── Worker: stdout = single ✓ line, stderr carries diagnostic on failure ──
@@ -205,7 +205,7 @@ ok=0
 fail=0
 fail_ids=()
 
-# Sequential dispatch. PARALLEL is currently a documented knob but unused —
+# Sequential dispatch. PARALLEL is currently a documented knob but unused -
 # parallel implementation requires bash 4 (declare -A, wait -n -p) which
 # macOS default bash 3.2 lacks. For 50 comments × ~1s/call ≈ 1 min, which is
 # fine for now; revisit if larger PRs become routine.
@@ -222,7 +222,7 @@ while IFS=$'\t' read -r cid msg; do
 done < "$QUEUE"
 
 if (( fail > 0 )); then
-  echo "${C_RED}${fail} of ${TOTAL} failed${C_RESET} — re-run individually:" >&2
+  echo "${C_RED}${fail} of ${TOTAL} failed${C_RESET} - re-run individually:" >&2
   for fid in "${fail_ids[@]}"; do
     echo "  scripts/pr-comment-reply.sh --comment-id $fid --message '...' --resolve" >&2
   done

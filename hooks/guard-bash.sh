@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .claude/hooks/guard-bash.sh — PreToolUse hook for the Bash tool.
+# .claude/hooks/guard-bash.sh - PreToolUse hook for the Bash tool.
 #
 # Deterministic guardrail: CLAUDE.md *asks* the agent not to do these things;
 # this hook *guarantees* it. Exit code 2 blocks the call and feeds stderr back

@@ -1,8 +1,8 @@
-# .agent/review-bots.yaml — list of bots whose PR review comments we auto-process.
+# .agent/review-bots.yaml - list of bots whose PR review comments we auto-process.
 #
 # Adding a bot is a one-line edit here. The fetcher reads this file, the skill
 # consumes its normalized output. New bots may also need a parser under
-# scripts/lib/review-parsers/<bot-key>.sh — copy from default.sh and tune.
+# scripts/lib/review-parsers/<bot-key>.sh - copy from default.sh and tune.
 #
 # Match is by GitHub user login. Substring match (case-insensitive). Bots typically
 # have logins like "macroscopeapp[bot]" or "sonarcloud[bot]"; the substring lets

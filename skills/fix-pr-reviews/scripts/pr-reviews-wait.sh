@@ -6,7 +6,7 @@
 # on large ones. We poll the comment count and wait until it's stable for two
 # consecutive polls, with a min-wait sized by PR LOC and a hard timeout.
 #
-# Heuristic — current implementation, tight defaults so the script never blocks
+# Heuristic - current implementation, tight defaults so the script never blocks
 # in an interactive session. Override via --timeout <sec>.
 #   - LOC < 50          → min-wait 10s,  poll-interval 5s,  timeout  60s
 #   - LOC 50..500       → min-wait 15s,  poll-interval 10s, timeout  90s
@@ -82,7 +82,7 @@ fi
 # ── Compute PR size ────────────────────────────────────────────────────────
 SIZE_ERR=$(mktemp); trap 'rm -f "$SIZE_ERR"' EXIT
 SIZE_OUT=$(gh api "repos/${OWNER_REPO}/pulls/${PR}" --jq '"\(.additions) \(.deletions)"' 2> "$SIZE_ERR") || {
-  echo "${C_YELLOW}⚠ couldn't fetch PR size — defaulting to 'small' tier${C_RESET}" >&2
+  echo "${C_YELLOW}⚠ couldn't fetch PR size - defaulting to 'small' tier${C_RESET}" >&2
   sed 's/^/    /' "$SIZE_ERR" >&2
   SIZE_OUT="0 0"
 }
@@ -113,7 +113,7 @@ else
   MIN_WAIT=30;  POLL=20; BUDGET=180
 fi
 if [[ -n "$FORCE_BUDGET" ]]; then
-  # Validate numeric BEFORE arithmetic — otherwise non-numeric values like
+  # Validate numeric BEFORE arithmetic - otherwise non-numeric values like
   # `--timeout 60s` or `abc` produce an obscure bash arithmetic-syntax error
   # at the `(( MIN_WAIT > BUDGET ))` line below.
   [[ "$FORCE_BUDGET" =~ ^[0-9]+$ ]] || { echo "✗ --timeout must be a positive integer (seconds), got: $FORCE_BUDGET" >&2; exit 2; }
@@ -122,13 +122,13 @@ fi
 # Cap min-wait so it never exceeds budget (forced overrides win).
 (( MIN_WAIT > BUDGET )) && MIN_WAIT=$(( BUDGET / 2 ))
 
-echo "${C_BOLD}pr-reviews-wait — PR #${PR}${C_RESET}"
+echo "${C_BOLD}pr-reviews-wait - PR #${PR}${C_RESET}"
 echo "  ${C_DIM}LOC: ${LOC}  →  min-wait ${MIN_WAIT}s, poll-interval ${POLL}s, budget ${BUDGET}s${C_RESET}"
 [[ -n "$BOT_FILTER" ]] && echo "  ${C_DIM}filter: bot=${BOT_FILTER} (login~='${BOT_MATCH}')${C_RESET}"
 
 # ── Count bot comments at a moment in time ────────────────────────────────
 # Returns either a number (success) or "ERR" (transient API failure).
-# The poll loop must NOT count "ERR" as 0 — that would treat two consecutive
+# The poll loop must NOT count "ERR" as 0 - that would treat two consecutive
 # rate-limit blips as "stable at zero" and exit prematurely.
 count_bot_comments() {
   local review_raw issue_raw review_count issue_count
@@ -142,7 +142,7 @@ count_bot_comments() {
   else
     local match_list
     # mikefarah/yq (the brew default) does NOT support jq's `ascii_downcase`
-    # — the expression silently fails and `match_list` is empty, so the
+    # - the expression silently fails and `match_list` is empty, so the
     # script falls back to "macroscope" only and silently skips other
     # enabled bots like chatgpt-codex. Drop the yq-side downcase and let
     # `tr` handle case after the fact.
@@ -175,7 +175,7 @@ while true; do
 
   # Distinguish transient API failure from a real "0 comments" reading.
   if [[ "$COUNT" == "ERR" ]]; then
-    printf "  ${C_YELLOW}poll t=%4ss  ⚠ API error — not counting as stable${C_RESET}\n" "$ELAPSED"
+    printf "  ${C_YELLOW}poll t=%4ss  ⚠ API error - not counting as stable${C_RESET}\n" "$ELAPSED"
     STABLE_RUNS=0
     # Fall through to budget check; sleep; retry.
   else
@@ -190,12 +190,12 @@ while true; do
 
   # Stable AND past min-wait → done
   if (( STABLE_RUNS >= 2 )) && (( ELAPSED >= MIN_WAIT )); then
-    echo "${C_GREEN}✓ stable for 2 polls and past min-wait${C_RESET} — proceeding"
+    echo "${C_GREEN}✓ stable for 2 polls and past min-wait${C_RESET} - proceeding"
     break
   fi
   # Budget exhausted → done anyway
   if (( ELAPSED >= BUDGET )); then
-    echo "${C_YELLOW}⚠ hit budget (${BUDGET}s) — proceeding with what's there${C_RESET}"
+    echo "${C_YELLOW}⚠ hit budget (${BUDGET}s) - proceeding with what's there${C_RESET}"
     break
   fi
   sleep "$POLL"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .claude/hooks/protect-files.sh — PreToolUse hook for Read | Edit | Write.
+# .claude/hooks/protect-files.sh - PreToolUse hook for Read | Edit | Write.
 #
 # Keeps secrets out of the context window and keeps agents from hand-editing
 # generated or locked files. Exit 2 = block, stderr goes back to the agent.

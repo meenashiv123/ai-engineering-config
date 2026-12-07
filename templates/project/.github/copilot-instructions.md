@@ -1,0 +1,1 @@
+Follow the rules in AGENTS.md at the repo root. It is the single source of instructions for all coding agents here. Detailed standards for each area (API, errors, resilience, data, messaging, observability, security, testing) are in docs/standards/; read the one for the area you're changing.

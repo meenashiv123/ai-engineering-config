@@ -106,8 +106,8 @@ if [[ -n "$BOT_FILTER" ]]; then
   done
   # `${#arr[@]}` always evaluates to 0 for an empty array even under `set -u`
   # (the length op short-circuits unbound expansion). The earlier
-  # `${#arr[@]:-0}` is invalid bash 3.2 parameter syntax — you cannot combine
-  # `#` with `:-` — and threw "bad substitution".
+  # `${#arr[@]:-0}` is invalid bash 3.2 parameter syntax - you cannot combine
+  # `#` with `:-` - and threw "bad substitution".
   if (( ${#filtered[@]} == 0 )); then
     echo "[pr-reviews] bot filter '$BOT_FILTER' matched 0 enabled bots" >&2
     exit 1
@@ -134,7 +134,7 @@ if ! gh api --paginate "repos/${OWNER_REPO}/issues/${PR}/comments?per_page=100" 
   : > "$TMP_ISSUE"   # treat as empty
 fi
 
-# ── Resolved review threads (GraphQL) — paginate beyond 100 ──
+# ── Resolved review threads (GraphQL) - paginate beyond 100 ──
 # Lets us skip comments whose thread the developer already resolved.
 echo "{}" > "$TMP_THREADS"
 gh api graphql --paginate -f query='
@@ -221,12 +221,12 @@ emit_comment() {
   local bot_key parser_name
   IFS='|' read -r bot_key parser_name <<< "$matched"
 
-  # Resolved check (review threads only — issue comments are never threaded)
+  # Resolved check (review threads only - issue comments are never threaded)
   local resolved="false"
   if [[ "$kind" == "review" ]] && is_resolved "$id"; then resolved="true"; fi
   if [[ "$resolved" == "true" && "$INCLUDE_RESOLVED" == "0" ]]; then return 0; fi
 
-  # Outdated check — only meaningful for review comments (line-attached).
+  # Outdated check - only meaningful for review comments (line-attached).
   # GitHub marks a comment outdated when its anchor line no longer exists in
   # the current diff (the user edited / removed that code in a later commit).
   # The signal: `position` is null/empty while `original_position` is non-empty.
@@ -323,7 +323,7 @@ manifest = {
   "summary": summary,
   "comments": deduped,
 }
-# Atomic write — pid-suffixed tmp + os.replace. Two parallel runs can't stomp
+# Atomic write - pid-suffixed tmp + os.replace. Two parallel runs can't stomp
 # each other's tmp file because each pid gets its own. os.replace is atomic.
 import os as _os
 tmp_path = "{}.tmp.{}".format(out_path, _os.getpid())

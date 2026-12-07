@@ -7,11 +7,13 @@ A Claude Code plugin (`ai-eng`) plus templates: skills, guardrail hooks, and AGE
 | Need | Path |
 |---|---|
 | Install or use | `README.md` §Install |
-| Personal operating rules (→ `~/.claude/CLAUDE.md`) | `templates/user/CLAUDE.md` |
-| Project manual template (→ repo root) | `templates/project/AGENTS.md`, `templates/project/CLAUDE.md` |
+| Personal operating rules (-> `~/.claude/CLAUDE.md`) | `templates/user/CLAUDE.md` |
+| Production rules for a service repo | `templates/project/AGENTS.md` (+ `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` pointers) |
+| Detailed standards (API, errors, resilience, data, messaging, observability, security, testing...) | `templates/project/docs/standards/README.md` -> one file per area |
+| Service card generator | `templates/project/scripts/agent-sync.py` (`make agent-sync`, `make agent-check`) |
 | Project hooks and permissions (non-plugin install) | `templates/project/.claude/settings.json` |
 | Git hooks: secret scan, commit/branch policy, memory autosave | `templates/project/.husky/` |
-| Claude hooks (plugin) | `hooks/hooks.json` → `hooks/*.sh` |
+| Claude hooks (plugin) | `hooks/hooks.json` -> `hooks/*.sh` |
 | What each hook blocks, bypass policy | `docs/HOOKS.md` |
 | A skill | `skills/<name>/SKILL.md` (detail in `references/`, executables in `scripts/`) |
 | Why it's designed this way | `docs/PHILOSOPHY.md` |
@@ -34,7 +36,8 @@ A Claude Code plugin (`ai-eng`) plus templates: skills, guardrail hooks, and AGE
 ## Rules for changing this repo
 
 - Run `tools/validate.sh` before every commit; CI runs the same script.
-- **Token budget:** skill description ≤ 300 chars, SKILL.md body ≤ 120 lines, every-turn total ≤ 2,500 tokens. Detail goes in `references/` (one level deep; add `## Contents` past 100 lines).
+- Token budget: skill description ≤ 300 chars, SKILL.md body ≤ 120 lines; every-turn layers capped in `tools/token-budget.py` (descriptions 600, user CLAUDE.md 900, project AGENTS.md + CLAUDE.md 2,800, total 4,000). Detail goes in `references/` (one level deep; add `## Contents` past 100 lines).
 - Scripts live next to the skill that runs them and resolve paths from `${CLAUDE_SKILL_DIR}` or their own directory, never from the repo root.
 - No employer names, hosts, ticket keys, credentials or customer data. Examples use `PROJ-123`, `your-org`, `jdoe`.
-- After changing a skill or template, regenerate the token table: `tools/token-budget.py --md` → paste into `docs/TOKENS.md`.
+- Templates contain real rules, never `<placeholders>`; `validate.sh` fails on them.
+- After changing a skill or template, regenerate the token table: `tools/token-budget.py --md` -> paste into `docs/TOKENS.md`.

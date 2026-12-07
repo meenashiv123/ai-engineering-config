@@ -23,7 +23,7 @@ Teams mix Claude Code, Cursor, Copilot and Codex. Keeping four instruction files
 Every line in `CLAUDE.md` costs tokens in every session and competes for the model's attention. So:
 - The user-level file holds only how I work. The project file holds only what is true for that repo.
 - Procedures live in skills, which use progressive disclosure: only the `description` is always loaded.
-- Index files (`AGENTS.md` task → path table, `llms.txt`) mean an agent opens one file, not ten.
+- Index files (`AGENTS.md` task -> path table, `llms.txt`) mean an agent opens one file, not ten.
 - Budgets are measured and enforced in CI. See [TOKENS.md](TOKENS.md).
 
 ## 4. Memory that survives sessions: `branch-context`
@@ -38,6 +38,6 @@ AI review bots produce dozens of comments, and the bottleneck moves from writing
 
 Gates that can't be bypassed get disabled. Gates that are bypassed silently are worthless. `templates/project/scripts/lib/bypass.sh` needs an explicit opt-in, a reason of at least 12 characters, and appends every bypass to an audit log. The secret scan is never bypassable.
 
-## 7. Measure the leverage, don't assume it
+## 7. Measure whether it helps; don't assume
 
 AI raises individual throughput, and the 2025 DORA research associates it with *higher delivery instability* unless teams keep small batches and fast feedback. So track, per team: PR cycle time, review wait time, change-failure rate, rework rate (PRs reopened or reverted within 7 days), and the share of review comments resolved by the fix loop. If throughput rises and change-failure rate rises with it, the config has made the team faster at shipping bugs.

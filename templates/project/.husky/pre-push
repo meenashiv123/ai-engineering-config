@@ -11,9 +11,9 @@
 # file as "changed" and re-checks code that was already gated when it landed.
 #
 # Override with AGENT_FORCE_FULL_GATE=1 to run drift-check on a protected branch
-# anyway (rarely needed — CI re-runs everything server-side).
+# anyway (rarely needed - CI re-runs everything server-side).
 #
-# Quality gate is no longer run here — CI on the PR is the single source of
+# Quality gate is no longer run here - CI on the PR is the single source of
 # truth for tests, coverage, and static analysis. Run `make quality-gate`
 # locally on demand.
 # Bypass exists but is OFF by default and not advertised here. See docs/HOOKS.md in the ai-engineering-config repo.
@@ -27,7 +27,7 @@ source "${REPO_ROOT}/scripts/lib/bypass.sh"
 # shellcheck source=../scripts/lib/branch-name-regex.sh
 source "${REPO_ROOT}/scripts/lib/branch-name-regex.sh"
 
-# 1. Bootstrap marker — never bypassable. Setup must have run.
+# 1. Bootstrap marker - never bypassable. Setup must have run.
 [[ -x "${REPO_ROOT}/scripts/check-bootstrap.sh" ]] && "${REPO_ROOT}/scripts/check-bootstrap.sh" --strict
 
 # 2. Branch name.
@@ -45,7 +45,7 @@ if ! is_valid_branch_name "$branch"; then
   fi
 fi
 
-# Detect protected/deploy branch — these receive merges of already-gated PR
+# Detect protected/deploy branch - these receive merges of already-gated PR
 # work and don't need their own gate (the source PR's gate already ran).
 # Re-running the gate against origin/master on a long-lived branch flags every
 # legacy file as "changed" and produces false positives.
@@ -62,8 +62,8 @@ if [[ "${AGENT_FORCE_FULL_GATE:-0}" == "1" ]]; then
 fi
 
 # Track per-step status for an accurate end-of-hook summary. Without this,
-# the success message printed `docs ✓ quality ✓` for every outcome —
-# including bypass paths and protected-branch skips — falsely implying the
+# the success message printed `docs ✓ quality ✓` for every outcome -
+# including bypass paths and protected-branch skips - falsely implying the
 # checks actually passed.
 DRIFT_STATUS="ran"     # ran | bypassed | skipped
 
@@ -88,7 +88,7 @@ else
   DRIFT_STATUS="skipped"   # no generators wired in this repo yet
 fi
 
-# Quality gate moved to CI — runs on the PR, not locally on push.
+# Quality gate moved to CI - runs on the PR, not locally on push.
 # Run `make quality-gate` on demand if you want the local feedback loop.
 
 # Render per-step status icons honestly: ✓ ran clean, ⊘ bypassed, … skipped.
@@ -102,7 +102,7 @@ status_icon() {
 }
 DRIFT_ICON=$(status_icon "$DRIFT_STATUS")
 
-echo "✓ pre-push: setup ✓  branch ✓  docs ${DRIFT_ICON}(${DRIFT_STATUS}) — pushing."
+echo "✓ pre-push: setup ✓  branch ✓  docs ${DRIFT_ICON}(${DRIFT_STATUS}) - pushing."
 
 # Personal extension.
 if [[ -x "${REPO_ROOT}/.husky/local/pre-push-extra.sh" ]]; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/branch-context.sh — branch-scoped persistent context store.
+# scripts/branch-context.sh - branch-scoped persistent context store.
 #
 # Storage: .claude/branch-context/<sanitized-branch>/
 #   summary.md       rolling, agent-curated TL;DR
@@ -14,7 +14,7 @@
 #   status          one-line meta
 #   save --turn --user-msg "…" --action "…" [--files "a,b,c"] [--decision "…"]
 #                   record a meaningful turn (--turn is a marker; content goes
-#                   into --user-msg / --action — the description is NOT a value
+#                   into --user-msg / --action - the description is NOT a value
 #                   to --turn). On the first save with a non-empty --action,
 #                   summary.md is auto-seeded so it's no longer the placeholder.
 #   summary "<text>"          replace summary.md with the given curated TL;DR.
@@ -32,7 +32,7 @@
 #   path [branch]   print the storage path
 #
 # Configuration (env, optional):
-#   AGENT_CTX_MAX_PROMPTS  (default 200) — cap before compact triggers
+#   AGENT_CTX_MAX_PROMPTS  (default 200) - cap before compact triggers
 #   AGENT_CTX_ROOT         (default $REPO_ROOT/.claude/branch-context)
 
 set -euo pipefail
@@ -52,7 +52,7 @@ mkdir -p "$CTX_ROOT"
 _sanitize() {
   # Map a branch name to a filesystem-safe directory name.
   # Reject path-traversal components ('.', '..', or anything starting/ending
-  # with '..') — git itself rejects these as branch names, but the show/path
+  # with '..') - git itself rejects these as branch names, but the show/path
   # subcommands accept arbitrary user input, and `_branch_dir ..` would
   # resolve to "$CTX_ROOT/.." which lets the caller read or write outside
   # the context store.
@@ -95,7 +95,7 @@ EOF
     cat > "$d/summary.md" <<'EOF'
 # Branch summary
 
-_(empty — agent will populate)_
+_(empty - agent will populate)_
 EOF
     cat > "$d/decisions.md" <<'EOF'
 # Decisions
@@ -207,7 +207,7 @@ cmd_save() {
   # Truncate user_msg
   local truncated="${user_msg:0:200}"
   local ts; ts=$(_iso_now)
-  # Escape for JSON. Timestamp passed via argv too — interpolating it into
+  # Escape for JSON. Timestamp passed via argv too - interpolating it into
   # the Python source breaks if a future _iso_now ever yields a single quote.
   python3 -c "
 import json, sys
@@ -239,7 +239,7 @@ print(json.dumps({
   # weeks, leaving the `load` view feeling thin. Seed once with the first
   # non-empty action; subsequent agent calls to `cmd_summary` overwrite it.
   if [[ -n "$action" && -f "$d/summary.md" ]]; then
-    if grep -q '^_(empty — agent will populate)_$' "$d/summary.md"; then
+    if grep -q '^_(empty - agent will populate)_$' "$d/summary.md"; then
       cat > "$d/summary.md" <<EOF
 # Branch summary
 
@@ -337,7 +337,7 @@ cmd_compact() {
   [[ -d "$d" ]] || { echo "compact: no context dir"; return 0; }
   local count; count=$(wc -l < "$d/prompts.jsonl" 2>/dev/null | tr -d ' ')
   count=${count:-0}
-  (( count <= COMPACT_BATCH )) && { echo "compact: only $count entries — nothing to fold"; return 0; }
+  (( count <= COMPACT_BATCH )) && { echo "compact: only $count entries - nothing to fold"; return 0; }
 
   # Take the oldest COMPACT_BATCH entries, summarize naively, append to summary.md
   local fold; fold=$(head -n "$COMPACT_BATCH" "$d/prompts.jsonl")
@@ -360,7 +360,7 @@ print('; '.join(out[:30]))")
 
   {
     echo
-    echo "## Folded $(date -u +%FT%TZ) — earlier $COMPACT_BATCH turns"
+    echo "## Folded $(date -u +%FT%TZ) - earlier $COMPACT_BATCH turns"
     echo "$actions"
   } >> "$d/summary.md"
 
@@ -404,7 +404,7 @@ cmd_show() {
   local b="${1:-$(_current_branch)}"
   # Split the declaration so _sanitize's exit code isn't masked by `local`.
   # When _sanitize rejects path-traversal (e.g. `..`), it returns 1 and
-  # prints nothing — the previous form would silently set d="$CTX_ROOT/"
+  # prints nothing - the previous form would silently set d="$CTX_ROOT/"
   # and then the `[[ -d ... ]]` on $CTX_ROOT/ would PASS, bypassing the
   # path-traversal guard.
   local sanitized
@@ -426,9 +426,9 @@ cmd_path() {
 }
 
 cmd_summary() {
-  # summary "<text>"        — replace the curated TL;DR with <text>.
-  # summary --append "<>"   — append a paragraph instead of replacing.
-  # summary --auto          — derive a 1-line summary from last 5 commits + open
+  # summary "<text>"        - replace the curated TL;DR with <text>.
+  # summary --append "<>"   - append a paragraph instead of replacing.
+  # summary --auto          - derive a 1-line summary from last 5 commits + open
   #                            todos; useful right after a `git checkout`.
   shift   # drop "summary"
   local mode="replace" text=""
@@ -459,7 +459,7 @@ EOF
     append)
       [[ -n "$text" ]] || { echo "summary --append: missing text" >&2; return 2; }
       # If the file is still placeholder, replace instead of appending dross.
-      if grep -q '^_(empty — agent will populate)_$' "$d/summary.md" 2>/dev/null; then
+      if grep -q '^_(empty - agent will populate)_$' "$d/summary.md" 2>/dev/null; then
         cat > "$d/summary.md" <<EOF
 # Branch summary
 

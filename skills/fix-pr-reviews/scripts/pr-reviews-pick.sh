@@ -5,16 +5,16 @@
 # selection grammar, writes <PR>-selected.json that the fix skill consumes.
 #
 # Selection grammar (anything parseable to "include this row"):
-#   all                       — every row in the manifest
-#   none / "" / q             — cancel, no selection
-#   1                         — single row
-#   1,3,5                     — comma list
-#   1-5                       — range
-#   1-5,8,12-15               — mixed
-#   high                      — every high-severity row
-#   high,medium               — multi-severity
-#   bot:macroscope            — every row from one bot
-#   bot:macroscope,1-3        — mixed
+#   all                       - every row in the manifest
+#   none / "" / q             - cancel, no selection
+#   1                         - single row
+#   1,3,5                     - comma list
+#   1-5                       - range
+#   1-5,8,12-15               - mixed
+#   high                      - every high-severity row
+#   high,medium               - multi-severity
+#   bot:macroscope            - every row from one bot
+#   bot:macroscope,1-3        - mixed
 #   any combo, comma-separated. Whitespace ignored.
 #
 # Modes:
@@ -24,7 +24,7 @@
 #   (no flag, non-TTY) print table + bail with instructions.
 #
 # Output:
-#   .agent/pr-reviews/<PR>-selected.json — the manifest filtered to chosen rows,
+#   .agent/pr-reviews/<PR>-selected.json - the manifest filtered to chosen rows,
 #   in the same shape as the fetcher's manifest (fix skill reads either file).
 
 set -euo pipefail
@@ -116,7 +116,7 @@ parts = [p.strip() for p in spec.split(",") if p.strip()]
 
 def add_range(a, b):
     if a > b:
-        print(f"WARN reversed range '{a}-{b}' — interpreting as '{b}-{a}'", file=sys.stderr)
+        print(f"WARN reversed range '{a}-{b}' - interpreting as '{b}-{a}'", file=sys.stderr)
         a, b = b, a
     a, b = max(1, a), min(n, b)
     for i in range(a, b+1): picked.add(i)
@@ -146,7 +146,7 @@ for p in parts:
         for i, c in enumerate(cs, 1):
             if (c["bot"] or "").lower() == b: picked.add(i)
     elif p in bot_keys:
-        # Bare bot name (without the "bot:" prefix) — still accept
+        # Bare bot name (without the "bot:" prefix) - still accept
         for i, c in enumerate(cs, 1):
             if (c["bot"] or "").lower() == p: picked.add(i)
     else:
@@ -224,7 +224,7 @@ fi
 # ── Resolve to indices ────────────────────────────────────────────────────
 RESOLVED=$(parse_selection "$PICK_SPEC")
 if [[ "$RESOLVED" == "CANCEL" ]]; then
-  echo "${C_DIM}cancelled — no selection written.${C_RESET}"
+  echo "${C_DIM}cancelled - no selection written.${C_RESET}"
   rm -f "$OUT"
   exit 0
 fi

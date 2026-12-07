@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# skill-doctor.sh — validate skills for correctness AND token cost.
+# skill-doctor.sh - validate skills for correctness AND token cost.
 #
 # Usage: skill-doctor.sh [skills-dir]     (default: .claude/skills, else skills/)
 #

@@ -8,7 +8,8 @@
 
 ## Templates
 - [User CLAUDE.md](templates/user/CLAUDE.md): personal operating rules, every session
-- [Project AGENTS.md](templates/project/AGENTS.md): per-repo manual template
+- [Project AGENTS.md](templates/project/AGENTS.md): production rules for a service repo, with a generated service card
+- [Engineering standards](templates/project/docs/standards/README.md): API, errors, resilience, data, messaging, observability, security, performance, testing, code quality, delivery, review, operations
 - [Project settings.json](templates/project/.claude/settings.json): permissions + hooks for non-plugin installs
 
 ## Skills
@@ -24,5 +25,5 @@
 
 ## Optional
 - [docs/HOOKS.md](docs/HOOKS.md): what each hook blocks; bypass policy
-- [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md): layering: advisory → on-demand → deterministic → CI
+- [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md): layering: advisory -> on-demand -> deterministic -> CI
 - [docs/TOKENS.md](docs/TOKENS.md): measured context cost per file and load tier

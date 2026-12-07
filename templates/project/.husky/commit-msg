@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .husky/commit-msg — enforce commit-message policy:
+# .husky/commit-msg - enforce commit-message policy:
 #   <subject>      = "[JIRA-KEY]: <imperative summary>"
 #                    or       "chore(docs): sync agent docs"   (bot)
 #                    or       "Merge ..."                       (git internal)
@@ -9,7 +9,7 @@
 #   summary cannot be all-caps SCREAMING
 #
 # This is FAST FEEDBACK only. The same regex runs server-side via commitlint
-# in CI — see .commitlintrc.json + .github/workflows/commitlint.yml.
+# in CI - see .commitlintrc.json + .github/workflows/commitlint.yml.
 
 set -e
 
@@ -87,9 +87,9 @@ if (( $(printf '%s' "$summary" | tr -d '[:space:]' | wc -c) < 5 )); then
   exit 1
 fi
 
-# Discourage SCREAMING summaries — robust check: require at least one lowercase letter.
+# Discourage SCREAMING summaries - require at least one lowercase letter.
 if ! [[ "$summary" =~ [a-z] ]]; then
-  echo "✗ commit-msg: summary should not be ALL CAPS — use sentence case." >&2
+  echo "✗ commit-msg: summary should not be ALL CAPS - use sentence case." >&2
   echo "  $FIRST_LINE" >&2
   exit 1
 fi

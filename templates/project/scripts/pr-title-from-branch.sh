@@ -3,8 +3,8 @@
 # Compute the canonical PR title for a branch.
 #
 # Format:  [LINEAR-<KEY>]: <Body>
-#   <KEY>  — JIRA / Linear ticket key (uppercase), e.g. PROJ-123, PLAT-123, ABC-1234.
-#   <Body> — branch name with `-` → space, first letter capitalised.
+#   <KEY>  - JIRA / Linear ticket key (uppercase), e.g. PROJ-123, PLAT-123, ABC-1234.
+#   <Body> - branch name with `-` → space, first letter capitalised.
 #
 # Sources for <KEY>, in order:
 #   1. The branch name itself (most common path).
@@ -18,11 +18,11 @@
 #
 # Exit codes:
 #   0  printed a title to stdout
-#   2  no ticket found anywhere — caller should warn or skip
+#   2  no ticket found anywhere - caller should warn or skip
 #   3  branch is empty / on protected branch / unsuitable
 #
 # Used by:
-#   .github/workflows/pr-auto-title.yml — retitles existing PR or opens draft
+#   .github/workflows/pr-auto-title.yml - retitles existing PR or opens draft
 #   developers running `make pr-title` to preview locally
 
 set -euo pipefail
@@ -33,9 +33,9 @@ cd "$REPO_ROOT"
 BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")}"
 BASE="${2:-origin/master}"
 
-# Refuse to run on protected branches — there's no PR title to compute there.
+# Refuse to run on protected branches - there's no PR title to compute there.
 # Deploy targets (qa, stage, staging) are merge targets, not feature
-# branches, and don't carry a single ticket — same as master/main/develop.
+# branches, and don't carry a single ticket - same as master/main/develop.
 case "$BRANCH" in
   ""|HEAD|master|main|develop) exit 3 ;;
   qa|stage|staging)          exit 3 ;;
@@ -52,7 +52,7 @@ extract_first_ticket() {
 ticket=$(printf '%s\n' "$BRANCH" | extract_first_ticket || true)
 
 # 2) Fall back to commit subjects on this branch since base. We deliberately
-#    do NOT fall back to "last N commits on HEAD" — that pulls in unrelated
+#    do NOT fall back to "last N commits on HEAD" - that pulls in unrelated
 #    tickets from master and makes the title for a fresh `some/random-branch`
 #    inherit the most-recent merged ticket (#wrong).
 #

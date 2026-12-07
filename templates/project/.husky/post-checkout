@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .husky/post-checkout — print a one-line marker so the agent (Claude/Codex/Aider/...)
+# .husky/post-checkout - print a one-line marker so the agent (Claude/Codex/Aider/...)
 # in the same terminal knows there's stored context for this branch and can invoke
 # the `branch-context` skill to load it.
 #
@@ -25,5 +25,5 @@ if [[ -d "$ctx_dir" && -f "$ctx_dir/meta.yaml" ]]; then
   echo "[branch-context] '$branch': ${turns:-0} turns, last update ${last:-?}"
   echo "[branch-context] say 'resume' (branch-context skill) or run \`make context-load\` to recover prior summary, decisions, and todos"
 else
-  echo "[branch-context] '$branch': no stored context yet (fresh branch — start fresh)"
+  echo "[branch-context] '$branch': no stored context yet (fresh branch - start fresh)"
 fi

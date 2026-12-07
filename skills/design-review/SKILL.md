@@ -17,7 +17,7 @@ Reviews a design the way a tech lead would in a design review: find what will hu
    - What if the message is delivered twice? Out of order?
    - Is there a partial-failure state between two writes (DB write, then RPC, then publish)? Name the inconsistency window. Look for the dual-write problem; propose an outbox or a saga.
    - Where is the idempotency key, and who enforces it?
-5. **Data and storage choices.** Is a datastore change justified by a measured problem? Migration plan (dual-write → backfill → verify → cutover → rollback)? Who consumes the old store (audit, analytics, compliance)?
+5. **Data and storage choices.** Is a datastore change justified by a measured problem? Migration plan (dual-write -> backfill -> verify -> cutover -> rollback)? Who consumes the old store (audit, analytics, compliance)?
 6. **Scale and latency.** Does the design make the stated latency target reachable? Batch sizes, fan-out, sync vs async, timeouts, rate limits on downstreams.
 7. **Rollout and rollback.** Flag strategy, cohort selection, **go/no-go metrics per stage**, the kill-switch, and how state written under the new path is handled on rollback.
 8. **Observability.** Which dashboards, SLOs and alerts exist *before* the first percent of traffic.
@@ -26,9 +26,9 @@ Reviews a design the way a tech lead would in a design review: find what will hu
 ```
 ## Verdict: Approve | Approve with changes | Needs another round
 ## Blockers (must change before build)
-1. <finding> — failure scenario — proposed fix
+1. <finding> - failure scenario - proposed fix
 ## Justify (author must answer in the doc)
-1. <question> — why it matters
+1. <question> - why it matters
 ## Approve as-is
 - <what is sound and why>
 ## Suggested sequencing
@@ -37,10 +37,10 @@ Reviews a design the way a tech lead would in a design review: find what will hu
 
 ## Anti-patterns
 
-- ❌ Style nits in a design review. Save them for the PR.
-- ❌ "Consider X" without a failure scenario. Every finding names what breaks.
-- ❌ Rewriting the design yourself. Ask the question; let the author own the answer.
-- ❌ Approving a rollout plan that is calendar-based rather than metric-gated.
+- Style nits in a design review. Save them for the PR.
+- "Consider X" without a failure scenario. Every finding names what breaks.
+- Rewriting the design yourself. Ask the question; let the author own the answer.
+- Approving a rollout plan that is calendar-based rather than metric-gated.
 
 ## Validation
 

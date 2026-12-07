@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .husky/pre-commit — fast, stack-agnostic local gate (< 2s on a typical diff).
+# .husky/pre-commit - fast, stack-agnostic local gate (< 2s on a typical diff).
 #
 #   1. Secret scan on the STAGED diff         (never bypassable)
 #   2. Optional doc regeneration               (only if scripts/sync-docs.sh exists)
@@ -18,10 +18,10 @@ source "${REPO_ROOT}/scripts/lib/bypass.sh"
 MERGE_IN_PROGRESS=0
 if [[ -e .git/MERGE_HEAD || -e .git/CHERRY_PICK_HEAD || -e .git/REVERT_HEAD ]]; then
   MERGE_IN_PROGRESS=1
-  echo "▶ pre-commit: merge/cherry-pick/revert in progress — skipping diff-scoped gates."
+  echo "▶ pre-commit: merge/cherry-pick/revert in progress - skipping diff-scoped gates."
 fi
 
-# 1. Secrets — NEVER bypassable. Prefer gitleaks when installed; fall back to a regex pass.
+# 1. Secrets - NEVER bypassable. Prefer gitleaks when installed; fall back to a regex pass.
 if (( ! MERGE_IN_PROGRESS )); then
   if command -v gitleaks >/dev/null 2>&1; then
     gitleaks protect --staged --redact --no-banner || {
@@ -34,13 +34,13 @@ if (( ! MERGE_IN_PROGRESS )); then
     if [[ -n "$hits" ]]; then
       echo "✗ pre-commit: possible secret in staged diff:" >&2
       echo "$hits" | cut -c1-160 >&2
-      echo "  False positive? add a trailing comment:  # secret-scan: allow — <reason>" >&2
+      echo "  False positive? add a trailing comment:  # secret-scan: allow - <reason>" >&2
       exit 1
     fi
   fi
 fi
 
-# 2. Derived docs (optional — wire your own generators into scripts/sync-docs.sh).
+# 2. Derived docs (optional - wire your own generators into scripts/sync-docs.sh).
 if [[ -x scripts/sync-docs.sh ]]; then
   if bypass_check_local "doc-drift"; then
     bypass_announce_local "doc-drift"; bypass_audit_local "doc-drift"

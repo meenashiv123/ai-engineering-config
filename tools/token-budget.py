@@ -10,14 +10,17 @@ Tiers (how Claude Code loads things):
 
 Estimate: ~4 chars per token (good enough for budgeting; real counts vary ±15%).
 
-Usage: tools/token-budget.py [--md] [--budget N]   (exit 1 if every-turn > N, default 2500)
+Budgets (exit 1 if any is exceeded):
+  skill descriptions <= 600 · user CLAUDE.md <= 900 · project AGENTS.md + CLAUDE.md <= 2800 · total <= --budget (default 4000)
+
+Usage: tools/token-budget.py [--md] [--budget N]
 """
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 tok = lambda s: round(len(s) / 4)
 md = "--md" in sys.argv
-budget = int(sys.argv[sys.argv.index("--budget") + 1]) if "--budget" in sys.argv else 2500
+budget = int(sys.argv[sys.argv.index("--budget") + 1]) if "--budget" in sys.argv else 4000
 
 rows, every = [], 0
 for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
@@ -47,4 +50,11 @@ else:
     for r in rows: print(f"{r[0]:22} {r[1]:>10} {r[2]:>10} {r[3]:>6} {r[4]}")
     for f, t in file_rows: print(f"{f:44} {t:>6}")
     print(f"every-turn total ≈ {every_total} tokens (budget {budget})")
-sys.exit(0 if every_total <= budget else 1)
+limits = {"skill descriptions": (every, 600),
+          "user CLAUDE.md": (file_rows[0][1], 900),
+          "project AGENTS.md + CLAUDE.md": (file_rows[1][1] + file_rows[2][1], 2800),
+          "every-turn total": (every_total, budget)}
+over = [f"{k}: {v} > {lim}" for k, (v, lim) in limits.items() if v > lim]
+for o in over:
+    print("over budget:", o)
+sys.exit(1 if over else 0)

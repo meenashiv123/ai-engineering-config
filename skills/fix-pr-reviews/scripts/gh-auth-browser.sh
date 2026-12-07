@@ -54,13 +54,13 @@ PENDING_FILE=".agent/.gh-auth-pending"
 for tool in curl jq python3; do
   command -v "$tool" >/dev/null 2>&1 || { echo "✗ missing tool: $tool" >&2; exit 1; }
 done
-command -v gh >/dev/null 2>&1 || { echo "✗ missing tool: gh — brew install gh" >&2; exit 1; }
+command -v gh >/dev/null 2>&1 || { echo "✗ missing tool: gh - brew install gh" >&2; exit 1; }
 
 # Already authenticated?
 if gh auth status -h github.com >/dev/null 2>&1; then
   user=$(gh api user --jq .login 2>/dev/null || echo "?")
   echo "${C_GREEN}✓ already authenticated as ${C_BOLD}${user}${C_RESET}"
-  echo "${C_DIM}  (run with --force to re-auth — or gh auth login)${C_RESET}"
+  echo "${C_DIM}  (run with --force to re-auth - or gh auth login)${C_RESET}"
   exit 0
 fi
 
@@ -95,10 +95,10 @@ if (( FORCE_NEW == 0 )) && [[ -f "$PENDING_FILE" ]]; then
     remaining=$(( pending_expires_in - elapsed ))
 
     if (( remaining < 30 )); then
-      echo "${C_YELLOW}▶ previous device code expired (or about to) — requesting a fresh one${C_RESET}"
+      echo "${C_YELLOW}▶ previous device code expired (or about to) - requesting a fresh one${C_RESET}"
       rm -f "$PENDING_FILE"
     elif [[ "$pending_scopes" != "$SCOPES" ]]; then
-      echo "${C_YELLOW}▶ scopes changed since last attempt — requesting a fresh code${C_RESET}"
+      echo "${C_YELLOW}▶ scopes changed since last attempt - requesting a fresh code${C_RESET}"
       rm -f "$PENDING_FILE"
     else
       echo "${C_GREEN}▶ resuming in-progress device-code authentication${C_RESET}"
@@ -205,8 +205,8 @@ while true; do
   TOKEN=$(echo "$POLL" | jq -r '.access_token // empty')
 
   case "$ERR" in
-    "authorization_pending") printf '  %s\n' "${C_DIM}t=${ELAPSED}s — pending (open the URL + enter the code)…${C_RESET}" ;;
-    "slow_down")             INTERVAL=$(( INTERVAL + 5 )); echo "  ${C_YELLOW}slow-down hint — bumping poll interval to ${INTERVAL}s${C_RESET}" ;;
+    "authorization_pending") printf '  %s\n' "${C_DIM}t=${ELAPSED}s - pending (open the URL + enter the code)…${C_RESET}" ;;
+    "slow_down")             INTERVAL=$(( INTERVAL + 5 )); echo "  ${C_YELLOW}slow-down hint - bumping poll interval to ${INTERVAL}s${C_RESET}" ;;
     "expired_token"|"access_denied")
        echo "${C_RED}✗ ${ERR}${C_RESET}" >&2
        rm -f "$PENDING_FILE"

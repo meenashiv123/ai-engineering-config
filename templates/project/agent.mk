@@ -1,6 +1,6 @@
 # agent.mk: `include agent.mk` in your Makefile. Thin wrappers over the skill scripts.
 SK := .claude/skills
-.PHONY: agent-help skill-doctor pii-scan new-branch context-load context-status pr-reviews-fetch pr-pick pr-status bypass-enable bypass-disable
+.PHONY: agent-sync agent-check agent-help skill-doctor pii-scan new-branch context-load context-status pr-reviews-fetch pr-pick pr-status bypass-enable bypass-disable
 
 agent-help: ## list agent targets
 	@grep -E '^[a-z-]+:.*## ' agent.mk | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -24,3 +24,7 @@ bypass-enable: ## make bypass-enable DURATION=30 REASON='...'
 	@scripts/bypass-enable.sh "$(DURATION)" "$(REASON)"
 bypass-disable: ## remove the time-boxed bypass flag
 	@rm -f .husky/.bypass-enabled && echo "bypass disabled"
+agent-sync: ## regenerate the AGENTS.md service card
+	@scripts/agent-sync.py
+agent-check: ## fail if the AGENTS.md service card is stale
+	@scripts/agent-sync.py --check

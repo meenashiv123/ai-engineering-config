@@ -43,6 +43,9 @@ if [[ -n "$PROJECT" ]]; then
              .agent/pr-reviews/ '.agent/.gh-auth-*' .husky/.bypass-audit.log .husky/.bypass-enabled; do
       grep -qxF "$l" "$P/.gitignore" 2>/dev/null || echo "$l" >> "$P/.gitignore"
     done
-    echo "✓ git hooks on (core.hooksPath=.husky). Next: fill <placeholders> in AGENTS.md; run .claude/skills/skill-doctor/scripts/skill-doctor.sh"
+    (cd "$P" && python3 scripts/agent-sync.py) || echo "! agent-sync failed; run scripts/agent-sync.py by hand"
+    grep -q '^include agent.mk' "$P/Makefile" 2>/dev/null || echo "Tip: add 'include agent.mk' to your Makefile to get the agent targets."
+    echo "Done. Git hooks are on (core.hooksPath=.husky) and the AGENTS.md service card is generated."
+    echo "Next: describe the service in README.md and docs/architecture.md, then commit AGENTS.md, CLAUDE.md, docs/standards and .claude/."
   fi
 fi

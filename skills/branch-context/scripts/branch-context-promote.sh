@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/branch-context-promote.sh — copy a branch's curated summary + decisions
+# scripts/branch-context-promote.sh - copy a branch's curated summary + decisions
 # into docs/local/branch-history/<branch>.md so it survives prune.
 # (docs/local/ is gitignored. To go fully team-visible, the user opens a PR.)
 #
@@ -65,4 +65,4 @@ trap - EXIT
 
 echo "✓ promoted to $DEST"
 echo "  (docs/local/ is gitignored. To share with the team, open a PR copying"
-echo "   the relevant findings into docs/adr/ or a domain doc — never auto-commit.)"
+echo "   the relevant findings into docs/adr/ or a domain doc - never auto-commit.)"

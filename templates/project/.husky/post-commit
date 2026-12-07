@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# .husky/post-commit — UNIVERSAL branch-context auto-save.
+# .husky/post-commit - UNIVERSAL branch-context auto-save.
 #
 # Fires after every commit on every developer's machine, regardless of which
 # agent made the change (Claude / Codex / Cursor / Windsurf / Aider / Gemini /
 # vim / IDE / no agent at all). Each commit becomes a "turn" in
-# scripts/branch-context.sh, so the next session — by any agent — sees a
+# scripts/branch-context.sh, so the next session - by any agent - sees a
 # rolling history of what's been done on this branch.
 #
 # Failure is non-fatal: the commit has already happened by the time this hook
@@ -25,7 +25,7 @@ if [[ "$(git config --get agent.branchContext.autosave 2>/dev/null || echo true)
 fi
 
 # Skip cherry-picks / rebases / merges where HEAD movement is mechanical, not
-# authored work. (post-commit fires for these too — we'd flood the store.)
+# authored work. (post-commit fires for these too - we'd flood the store.)
 if [[ -d "$REPO_ROOT/.git/rebase-merge" || -d "$REPO_ROOT/.git/rebase-apply" ]]; then
   exit 0
 fi
@@ -47,7 +47,7 @@ user_msg="[$sha] $subj"
 # reflects what touched this branch.
 action="commit by $(git config user.email 2>/dev/null || whoami)"
 
-# Save synchronously — local file IO, <50ms.
+# Save synchronously - local file IO, <50ms.
 "$CTX_SCRIPT" save --turn \
   --user-msg "$user_msg" \
   --action  "$action" \

@@ -44,7 +44,7 @@ OWNER_REPO=$(gh repo view --json nameWithOwner --jq '.nameWithOwner')
   exit 2
 }
 
-# Single trap covering every temp file created below — installed once so the
+# Single trap covering every temp file created below - installed once so the
 # second installation doesn't shadow the first if an early exit happens between
 # the two. All vars expanded with `:-` so the trap is safe before they're set.
 COMMENT_ERR=$(mktemp)

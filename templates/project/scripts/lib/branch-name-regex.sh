@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/lib/branch-name-regex.sh — single source of truth for the branch-name policy.
+# scripts/lib/branch-name-regex.sh - single source of truth for the branch-name policy.
 # Sourced by both the client-side hook and the CI workflow so they cannot disagree.
 #
 # Policy (relaxed):
@@ -17,14 +17,14 @@
 #     abc-1234-quick-fix
 #
 #   Also valid (regardless of ticket):
-#     master, main, develop                             — protected (trunk)
-#     qa, stage, staging                              — protected (deploy targets)
-#     release/<MAJOR>.<MINOR>[.<PATCH>]                  — release branches
-#     bot/<anything>                                     — automation (e.g. docs-sync)
+#     master, main, develop                             - protected (trunk)
+#     qa, stage, staging                              - protected (deploy targets)
+#     release/<MAJOR>.<MINOR>[.<PATCH>]                  - release branches
+#     bot/<anything>                                     - automation (e.g. docs-sync)
 #
 # Why deploy branches are protected: long-lived environment branches
 # (qa, stage, staging) are merge targets, not feature branches, so they
-# don't carry a single ticket. Pushing to them is normal — that's how
+# don't carry a single ticket. Pushing to them is normal - that's how
 # environments get updated.
 
 readonly BRANCH_REGEX_TICKET='[A-Za-z][A-Za-z0-9]+-[0-9]+'
@@ -56,8 +56,8 @@ Branch name must CONTAIN a JIRA / Linear ticket somewhere, OR be protected.
        feat/PLAT-123-quick-fix
 
   Also accepted (no ticket required):
-       master, main, develop          (protected — trunk)
-       qa, stage, staging           (protected — deploy targets)
+       master, main, develop          (protected - trunk)
+       qa, stage, staging           (protected - deploy targets)
        release/<X>.<Y>[.<Z>]          (release)
        bot/<anything>                 (automation only)
 

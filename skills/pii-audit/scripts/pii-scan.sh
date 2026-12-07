@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# scripts/pii-scan.sh — fail if a diff introduces obvious unmasked PII patterns.
+# scripts/pii-scan.sh - fail if a diff introduces obvious unmasked PII patterns.
 #
 # Usage: pii-scan.sh [--staged|--all|--vs-base]
 #   --staged   diff vs index (devs running `make pii-scan` locally)
 #   --all      diff HEAD~1..HEAD (last commit)
 #   --vs-base  diff vs ${AGENT_QUALITY_BASE_REF:-origin/master} (PR-scope, used by CI)
 #
-# The PR-blocking gate lives at .github/workflows/pr-pii-scan.yml — it calls
+# The PR-blocking gate lives at .github/workflows/pr-pii-scan.yml - it calls
 # this script with --vs-base. The pre-commit hook NO LONGER invokes it (PII
 # false-positives would block every commit while iterating; the PR-check
 # is the source of truth). Local `make pii-scan` remains opt-in for devs.
@@ -29,7 +29,7 @@ esac
 
 # Patterns that suggest PII written to logs without masking.
 # Each entry is "<ERE>|<negative-filter-regex-or-empty>". The negative filter is
-# the portable substitute for a Perl lookahead — `grep -E` (POSIX ERE) doesn't
+# the portable substitute for a Perl lookahead - `grep -E` (POSIX ERE) doesn't
 # support `(?!...)` and BSD grep on macOS aborts with "repetition-operator
 # operand invalid" when it sees one. We match the candidate line first, then
 # drop anything that ALSO matches the negative filter.
@@ -47,7 +47,7 @@ for entry in "${PATTERNS[@]}"; do
   # Drop lines carrying the documented allow-comment marker so contributors
   # can suppress a confirmed false positive without changing the scan rules.
   # Filter out diff-header lines (`+++ b/path/to/file`) before pattern
-  # matching — otherwise a path containing a PII keyword (e.g.
+  # matching - otherwise a path containing a PII keyword (e.g.
   # `+++ b/src/email/Handler.java`) is flagged as a leak.
   hits=$(echo "$DIFF" | grep -nE "^\+" | grep -v "^[0-9]*:+++" | grep -iE "$pat" | grep -viE 'pii-scan:[[:space:]]*allow' || true)
   if [[ -n "$neg" ]]; then
@@ -63,7 +63,7 @@ done
 if (( violations > 0 )); then
   echo "" >&2
   echo "pii-scan: $violations potential leak(s)." >&2
-  echo "If this is a false positive, add an allow-comment: \"// pii-scan: allow — <reason>\" on the line." >&2
+  echo "If this is a false positive, add an allow-comment: \"// pii-scan: allow - <reason>\" on the line." >&2
   exit 1
 fi
 echo "pii-scan: clean."

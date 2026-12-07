@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/bypass-enable.sh — turn ON local bypass for a fixed time window.
+# scripts/bypass-enable.sh - turn ON local bypass for a fixed time window.
 # Writes .husky/.bypass-enabled (gitignored) with an expires_at timestamp.
 # bypass.sh checks this file (or AGENT_BYPASS_ENABLED env var) before honoring
 # any AGENT_BYPASS=... attempt.
@@ -31,9 +31,9 @@ fi
 
 mkdir -p .husky
 
-# Compute expiry — use date -v (BSD/macOS) or date -d (GNU).
+# Compute expiry - use date -v (BSD/macOS) or date -d (GNU).
 # Per `man date` on macOS/BSD: the `-v` adjustment letters are y/m/w/d/H/M/S
-# where `M` = minutes and `m` = months (yes — opposite of intuition for non-BSD
+# where `M` = minutes and `m` = months (yes - opposite of intuition for non-BSD
 # users). Verified empirically on macOS: `date -v+1M` advances by one minute.
 # Don't "fix" this to lowercase: that would make the bypass last `DURATION`
 # months instead of minutes.

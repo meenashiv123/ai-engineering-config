@@ -26,7 +26,7 @@ The scan is heuristic, so confirm each hit by reading the line in context.
 
 - Log an id or hash instead of the value. If the value is truly needed, mask it with a shared helper (propose one if none exists).
 - Log selected safe fields, never the whole entity.
-- A real false positive gets `// pii-scan: allow — <reason>` on that line. Never suppress the scan globally.
+- A real false positive gets `// pii-scan: allow - <reason>` on that line. Never suppress the scan globally.
 - Encryption at rest for sensitive fields follows the repo's existing pattern. If there is none, propose an ADR; don't add ad-hoc crypto.
 
 Never log: passwords, JWTs or session tokens, OTPs, full national IDs, full DOB, full address, auth headers, cookies.
